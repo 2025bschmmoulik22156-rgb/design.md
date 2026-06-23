@@ -13,13 +13,12 @@
 // limitations under the License.
 
 import { describe, it, expect } from 'bun:test';
-import { LinterHandler } from './handler.js';
+import { runLinter, preEvaluate } from './runner.js';
 import { ModelHandler } from '../model/handler.js';
 import type { ParsedDesignSystem } from '../parser/spec.js';
 import type { DesignSystemState } from '../model/spec.js';
 import type { Finding } from './spec.js';
 
-const linter = new LinterHandler();
 const modelHandler = new ModelHandler();
 
 /** Helper: parse → build model → return state */
@@ -33,7 +32,7 @@ function buildState(overrides: Partial<ParsedDesignSystem> = {}): DesignSystemSt
   return result.designSystem;
 }
 
-describe('LinterHandler', () => {
+describe('runLinter and preEvaluate', () => {
 
 
   // ── Cycle 15: E3 — Broken reference emits error ──────────────────
@@ -47,7 +46,7 @@ describe('LinterHandler', () => {
           },
         },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const errors = result.findings.filter((d: Finding) => d.severity === 'error');
       expect(errors.some((d: Finding) => d.message.includes('does not resolve'))).toBe(true);
     });
@@ -67,7 +66,7 @@ describe('LinterHandler', () => {
           },
         },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const errors = result.findings.filter((d: Finding) => d.severity === 'error');
       expect(errors.some((d: Finding) => d.message.toLowerCase().includes('unresolved') || d.message.toLowerCase().includes('resolve'))).toBe(true);
     });
@@ -79,7 +78,7 @@ describe('LinterHandler', () => {
       const state = buildState({
         colors: { accent: '#ff0000' },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const warnings = result.findings.filter((d: Finding) => d.severity === 'warning');
       expect(warnings.some((d: Finding) => d.message.includes('primary'))).toBe(true);
     });
@@ -88,7 +87,7 @@ describe('LinterHandler', () => {
       const state = buildState({
         colors: { primary: '#ff0000' },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const warnings = result.findings.filter((d: Finding) => d.severity === 'warning' && d.message.includes('primary'));
       expect(warnings.length).toBe(0);
     });
@@ -109,7 +108,7 @@ describe('LinterHandler', () => {
           },
         },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const warnings = result.findings.filter((d: Finding) => d.severity === 'warning');
       expect(warnings.some((d: Finding) => d.message.includes('contrast'))).toBe(true);
     });
@@ -127,7 +126,7 @@ describe('LinterHandler', () => {
           },
         },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const contrastWarnings = result.findings.filter(
         (d: Finding) => d.severity === 'warning' && d.message.includes('contrast')
       );
@@ -148,7 +147,7 @@ describe('LinterHandler', () => {
         rounded: { regular: '4px' },
         spacing: { 'gutter-s': '8px' },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const infos = result.findings.filter((d: Finding) => d.severity === 'info');
       expect(infos.some((d: Finding) => d.message.includes('2 color') && d.message.includes('1 typography'))).toBe(true);
     });
@@ -171,7 +170,7 @@ describe('LinterHandler', () => {
           },
         },
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       const errors = result.findings.filter((d: Finding) => d.severity === 'error');
       expect(errors.length).toBe(0);
     });
@@ -197,7 +196,7 @@ describe('LinterHandler', () => {
           }
         },
       });
-      const graded = linter.preEvaluate(state);
+      const graded = preEvaluate(state);
       expect(graded.fixes.length).toBeGreaterThan(0);
       expect(graded.improvements.length).toBeGreaterThan(0);
       expect(graded.suggestions.length).toBeGreaterThan(0);
@@ -213,7 +212,7 @@ describe('LinterHandler', () => {
           'card': { backgroundColor: '{colors.nonexistent}' }
         }
       });
-      const result = linter.lint(state);
+      const result = runLinter(state);
       expect(result.summary.errors).toBe(result.findings.filter((d: Finding) => d.severity === 'error').length);
       expect(result.summary.warnings).toBe(result.findings.filter((d: Finding) => d.severity === 'warning').length);
       expect(result.summary.infos).toBe(result.findings.filter((d: Finding) => d.severity === 'info').length);
