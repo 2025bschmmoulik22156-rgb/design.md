@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-surface: #0a0b10;
+  }
+
+  html, body {
+    background-color: var(--color-surface);
+    color: #e0e1e6;
+  }
+}
+
+@layer components {
+  /* Scrollbar customized for the dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #23242e; /* surface-container-high */
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4a4c56; /* outline */
+  }
+
+  /* Core utility classes mapped from DESIGN.md */
+  .btn-primary {
+    @apply bg-primary text-on-primary font-label-md rounded border border-transparent transition-colors duration-200 flex items-center justify-center;
+    padding: 16px;
+    height: 56px;
+  }
+  .btn-primary:hover {
+    @apply bg-primary-container text-on-primary-container border-primary;
+  }
+
+  .btn-secondary {
+    @apply bg-surface-container-high text-on-surface font-label-md rounded border border-outline-variant transition-colors duration-200 flex items-center justify-center;
+    padding: 16px;
+    height: 56px;
+  }
+  .btn-secondary:hover {
+    @apply bg-surface-container-highest border-outline;
+  }
+
+  .card-glass {
+    background-color: rgba(26, 27, 35, 0.4);
+    @apply backdrop-blur-md border border-outline-variant rounded-lg p-gutter;
+  }
+
+  .input-field {
+    @apply bg-surface-container-lowest text-on-surface font-body-md rounded p-4 border border-outline-variant w-full transition-all outline-none focus:border-secondary focus:ring-1 focus:ring-secondary;
+  }
+}
