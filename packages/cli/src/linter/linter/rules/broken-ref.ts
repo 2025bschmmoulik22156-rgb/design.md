@@ -21,6 +21,7 @@ import type { RuleDescriptor, RuleFinding } from './types.js';
  */
 export function brokenRef(state: DesignSystemState): RuleFinding[] {
   const findings: RuleFinding[] = [];
+  const validSubTokens = new Set(VALID_COMPONENT_SUB_TOKENS);
   for (const [compName, comp] of state.components) {
     // Unresolved references
     for (const ref of comp.unresolvedRefs) {
@@ -32,7 +33,7 @@ export function brokenRef(state: DesignSystemState): RuleFinding[] {
 
     // Unknown component sub-tokens (lower severity override)
     for (const [propName] of comp.properties) {
-      if (!(VALID_COMPONENT_SUB_TOKENS as readonly string[]).includes(propName)) {
+      if (!validSubTokens.has(propName)) {
         findings.push({
           severity: 'warning',
           path: `components.${compName}.${propName}`,
