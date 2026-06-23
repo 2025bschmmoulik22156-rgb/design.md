@@ -21,13 +21,24 @@ import type { RuleDescriptor, RuleFinding } from './types.js';
 export function orphanedTokens(state: DesignSystemState): RuleFinding[] {
   if (state.components.size === 0) return [];
 
+  const valueToPaths = new Map<unknown, string[]>();
+  for (const [key, symValue] of state.symbolTable) {
+    let paths = valueToPaths.get(symValue);
+    if (!paths) {
+      paths = [];
+      valueToPaths.set(symValue, paths);
+    }
+    paths.push(key);
+  }
+
   const referencedPaths = new Set<string>();
   for (const [, comp] of state.components) {
     for (const [, value] of comp.properties) {
       if (typeof value === 'object' && value !== null && 'type' in value) {
-        for (const [key, symValue] of state.symbolTable) {
-          if (symValue === value) {
-            referencedPaths.add(key);
+        const paths = valueToPaths.get(value);
+        if (paths) {
+          for (const path of paths) {
+            referencedPaths.add(path);
           }
         }
       }
