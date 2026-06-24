@@ -31,27 +31,22 @@ export function sectionOrder(state: DesignSystemState): RuleFinding[] {
 
   if (sections.length === 0) return findings;
 
-  // Resolve aliases, then filter to known sections for order checking
-  const knownSections = sections
-    .map(resolveAlias)
-    .filter(s => ORDER_MAP.has(s));
+  let prevIdx = -1;
+  let prevName = '';
 
-  for (let i = 0; i < knownSections.length - 1; i++) {
-    const current = knownSections[i];
-    const next = knownSections[i + 1];
+  for (let i = 0; i < sections.length; i++) {
+    const s = resolveAlias(sections[i]!);
+    const idx = ORDER_MAP.get(s);
     
-    if (!current || !next) continue;
-    
-    const currentIdx = ORDER_MAP.get(current);
-    const nextIdx = ORDER_MAP.get(next);
-    
-    if (currentIdx === undefined || nextIdx === undefined) continue;
-    
-    if (currentIdx > nextIdx) {
-      findings.push({
-        message: `Section '${current}' appears before '${next}', which is out of order. Expected order: ${CANONICAL_ORDER.join(', ')}`
-      });
-      break;
+    if (idx !== undefined) {
+      if (prevIdx !== -1 && prevIdx > idx) {
+        findings.push({
+          message: `Section '${prevName}' appears before '${s}', which is out of order. Expected order: ${CANONICAL_ORDER.join(', ')}`
+        });
+        break;
+      }
+      prevIdx = idx;
+      prevName = s;
     }
   }
 
