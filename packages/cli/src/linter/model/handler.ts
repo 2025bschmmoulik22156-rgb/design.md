@@ -295,12 +295,7 @@ function parseDimension(raw: string): ResolvedDimension {
   };
 }
 
-/**
- * Parse a typography properties object into a ResolvedTypography.
- */
-function parseTypography(props: Record<string, string | number>, path: string, findings: Finding[]): ResolvedTypography {
-  const result: ResolvedTypography = { type: 'typography' };
-
+function parseFontFamily(props: Record<string, string | number>, path: string, findings: Finding[], result: ResolvedTypography) {
   if (typeof props['fontFamily'] === 'string') {
     const ff = props['fontFamily'];
     if (isValidColor(ff)) {
@@ -312,6 +307,9 @@ function parseTypography(props: Record<string, string | number>, path: string, f
     }
     result.fontFamily = ff;
   }
+}
+
+function parseFontWeight(props: Record<string, string | number>, path: string, findings: Finding[], result: ResolvedTypography) {
   if (props['fontWeight'] !== undefined) {
     const fw = props['fontWeight'];
     let fwValue: number | undefined;
@@ -335,9 +333,9 @@ function parseTypography(props: Record<string, string | number>, path: string, f
       result.fontWeight = fwValue;
     }
   }
-  if (typeof props['fontFeature'] === 'string') result.fontFeature = props['fontFeature'];
-  if (typeof props['fontVariation'] === 'string') result.fontVariation = props['fontVariation'];
+}
 
+function parseTypographyDimensions(props: Record<string, string | number>, path: string, findings: Finding[], result: ResolvedTypography) {
   const dimensionProps = ['fontSize', 'lineHeight', 'letterSpacing'] as const;
   for (const prop of dimensionProps) {
     const raw = props[prop];
@@ -367,6 +365,21 @@ function parseTypography(props: Record<string, string | number>, path: string, f
       }
     }
   }
+}
+
+/**
+ * Parse a typography properties object into a ResolvedTypography.
+ */
+function parseTypography(props: Record<string, string | number>, path: string, findings: Finding[]): ResolvedTypography {
+  const result: ResolvedTypography = { type: 'typography' };
+
+  parseFontFamily(props, path, findings, result);
+  parseFontWeight(props, path, findings, result);
+
+  if (typeof props['fontFeature'] === 'string') result.fontFeature = props['fontFeature'];
+  if (typeof props['fontVariation'] === 'string') result.fontVariation = props['fontVariation'];
+
+  parseTypographyDimensions(props, path, findings, result);
 
   return result;
 }
